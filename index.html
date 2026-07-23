@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f4e78" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Milivojević" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Milivojević Inženjering doo</title>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Milivojević Inženjering doo</h1>
+      <p>Kalkulator ponuda</p>
+    </div>
+    <button id="installBtn" class="ghost hidden">Dodaj na ekran</button>
+  </header>
+
+  <nav>
+    <button class="tab active" data-view="dashboard">Pregled</button>
+    <button class="tab" data-view="newQuote">Nova ponuda</button>
+    <button class="tab" data-view="history">Istorija</button>
+    <button class="tab" data-view="settings">Podešavanja</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="view active">
+      <div class="cards">
+        <article class="card">
+          <span>Broj ponuda</span>
+          <strong id="quoteCount">0</strong>
+        </article>
+        <article class="card">
+          <span>Ukupna vrednost</span>
+          <strong id="quoteValue">0 RSD</strong>
+        </article>
+        <article class="card">
+          <span>Planirana dobit</span>
+          <strong id="profitValue">0 RSD</strong>
+        </article>
+      </div>
+      <div class="panel">
+        <h2>Brzi pristup</h2>
+        <button class="primary full" onclick="showView('newQuote')">Napravi novu kalkulaciju</button>
+      </div>
+      <div class="panel">
+        <h2>Privatnost</h2>
+        <p>Svi podaci se čuvaju lokalno na ovom telefonu. Aplikacija ne šalje podatke na internet.</p>
+      </div>
+    </section>
+
+    <section id="newQuote" class="view">
+      <form id="quoteForm">
+        <div class="panel">
+          <h2>Osnovni podaci</h2>
+          <label>Naziv dela<input id="partName" required /></label>
+          <label>Kupac<input id="customerName" /></label>
+          <label>Količina<input id="quantity" type="number" min="1" value="1" required /></label>
+        </div>
+
+        <div class="panel">
+          <h2>Materijal i oblik</h2>
+          <label>Materijal<select id="material"></select></label>
+          <label>Oblik
+            <select id="shape">
+              <option value="round">Okrugla šipka</option>
+              <option value="rect">Pravougaonik</option>
+              <option value="square">Kvadrat</option>
+              <option value="tube">Cev</option>
+              <option value="ring">Prsten</option>
+            </select>
+          </label>
+          <div class="grid2">
+            <label>D1 / širina (mm)<input id="d1" type="number" step="0.01" /></label>
+            <label>D2 / visina / spoljašnji Ø (mm)<input id="d2" type="number" step="0.01" /></label>
+          </div>
+          <div class="grid2">
+            <label>Zid / unutrašnji Ø (mm)<input id="d3" type="number" step="0.01" /></label>
+            <label>Dužina (mm)<input id="length" type="number" step="0.01" /></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Obrada</h2>
+          <label>Mašina<select id="machine"></select></label>
+          <div class="grid2">
+            <label>Ciklus min/kom<input id="cycle" type="number" step="0.1" value="10" /></label>
+            <label>Priprema min/serija<input id="setup" type="number" step="0.1" value="30" /></label>
+          </div>
+          <div class="grid2">
+            <label>Alat RSD/kom<input id="toolCost" type="number" step="0.01" value="0" /></label>
+            <label>Kooperacija RSD/kom<input id="subcontract" type="number" step="0.01" value="0" /></label>
+          </div>
+          <label>Marža (%)<input id="margin" type="number" step="1" value="30" /></label>
+        </div>
+
+        <div class="panel result">
+          <h2>Rezultat</h2>
+          <div><span>Masa po komadu</span><strong id="massResult">0 kg</strong></div>
+          <div><span>Trošak po komadu</span><strong id="costResult">0 RSD</strong></div>
+          <div><span>Cena po komadu</span><strong id="priceResult">0 RSD</strong></div>
+          <div><span>Ukupno bez PDV</span><strong id="totalResult">0 RSD</strong></div>
+          <div><span>Ukupno sa PDV</span><strong id="vatResult">0 RSD</strong></div>
+          <div><span>Planirana dobit</span><strong id="profitResult">0 RSD</strong></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="calculateBtn" class="secondary">Izračunaj</button>
+          <button type="submit" class="primary">Sačuvaj ponudu</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="history" class="view">
+      <div class="panel">
+        <div class="row-between">
+          <h2>Istorija ponuda</h2>
+          <button id="clearHistory" class="danger ghost">Obriši sve</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="view">
+      <div class="panel">
+        <h2>Opšta podešavanja</h2>
+        <label>PDV (%)<input id="vatSetting" type="number" step="1" /></label>
+        <label>Otpad materijala (%)<input id="wasteSetting" type="number" step="1" /></label>
+        <label>Režijski trošak (%)<input id="overheadSetting" type="number" step="1" /></label>
+        <label>Kurs EUR/RSD<input id="eurSetting" type="number" step="0.01" /></label>
+        <button id="saveSettings" class="primary full">Sačuvaj podešavanja</button>
+      </div>
+
+      <div class="panel">
+        <h2>Mašine</h2>
+        <div id="machineSettings"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Materijali</h2>
+        <div id="materialSettings"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Rezervna kopija</h2>
+        <button id="exportData" class="secondary full">Izvezi podatke</button>
+        <label class="file-btn">Uvezi podatke<input id="importData" type="file" accept=".json" hidden /></label>
+      </div>
+    </section>
+  </main>
+
+  <template id="historyItemTemplate">
+    <article class="history-item">
+      <div>
+        <strong class="h-title"></strong>
+        <small class="h-meta"></small>
+      </div>
+      <div class="history-right">
+        <strong class="h-total"></strong>
+        <button class="ghost danger h-delete">Obriši</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
